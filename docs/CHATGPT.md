@@ -58,6 +58,7 @@ Useful commands:
 - `mc_follow` with username `NOX_0`: follow the player dynamically.
 - `mc_stop`: stop following or cancel the current action.
 - `mc_memory`: read locally saved recent gameplay events and known player names.
+- `mc_screenshot`: capture one current screenshot of the Minecraft Java window (Windows only). Call it when you need me to inspect the actual rendered game.
 - `mc_chat`: send an ordinary in-game message.
 
 The companion's gameplay memory is stored on this PC in `.runtime/world-memory.json`. It keeps up to 500 recent events. The bridge does not send this file to an external model by itself.
@@ -68,7 +69,7 @@ Ask ChatGPT to call `mc_stop`, then `mc_disconnect`. You can then stop the bridg
 
 ## Important limits
 
-- This connection gives ChatGPT structured Minecraft world data and control tools. It does **not** yet stream the rendered game screen or send 60 FPS video to the model.
+- This connection gives ChatGPT structured Minecraft world data, control tools, and an on-demand screenshot of the actual rendered Minecraft Java window. It does **not** stream video or send 60 FPS to the model; the screenshot tool captures one frame only when called.
 - Fast local game capture and model reasoning are different things. Do not assume ChatGPT analyses every rendered frame.
 - The bridge itself does not make model API calls. ChatGPT uses the model and access available in your signed-in desktop session.
 - Keep the bridge local. Do not expose port 38765 to the public internet.
