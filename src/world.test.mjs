@@ -294,3 +294,18 @@ test('persistent memory survives a new World instance', async () => {
     await rm(directory, { recursive: true, force: true })
   }
 })
+
+
+test('on-demand screenshot returns image bytes without requiring disk storage', async () => {
+  const bot = new MockBot()
+  const world = new World({
+    createBotImpl: () => bot,
+    captureScreenshotImpl: async ({ maxWidth }) => ({ data: Buffer.from('fake-jpeg'), width: Math.min(maxWidth, 640), height: 360, mimeType: 'image/jpeg' })
+  })
+  await connected(world, bot)
+  const shot = await world.screenshot({ maxWidth: 640 })
+  assert.equal(shot.data.toString(), 'fake-jpeg')
+  assert.equal(shot.width, 640)
+  assert.equal(shot.height, 360)
+  assert.equal(shot.mimeType, 'image/jpeg')
+})
