@@ -261,6 +261,7 @@ export class World {
   async #mutation(label, timeoutMs, action, cancel) {
     const bot = this.#requireBot()
     if (this.#active) throw fail(`busy with ${this.#active.label}`)
+    if (this.#following) { bot.pathfinder.setGoal(null); this.#following = null }
     if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 120_000) throw fail('timeoutMs must be an integer from 1 to 120000')
     let rejectCancelled
     const cancelled = new Promise((_, reject) => { rejectCancelled = reject })
@@ -291,6 +292,7 @@ export class World {
   follow({ username, distance = 3 } = {}) {
     const bot = this.#requireBot()
     if (typeof username !== 'string' || !username.trim()) throw fail('username is required')
+    if (username.trim() === bot.username) throw fail('cannot follow the companion itself')
     if (!Number.isInteger(distance) || distance < 2 || distance > 8) throw fail('distance must be an integer from 2 to 8')
     if (this.#active) throw fail(`busy with ${this.#active.label}`)
     const target = bot.players?.[username.trim()]?.entity
