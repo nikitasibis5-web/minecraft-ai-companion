@@ -249,3 +249,20 @@ test('follow refuses invisible players and invalid distances', async () => {
   bot.players = { NOX_0: { entity: { position: new Vec3(2, 64, 0) } } }
   assert.throws(() => world.follow({ username: 'NOX_0', distance: 1 }), /distance must/)
 })
+
+
+test('new actions replace an active follow goal', async () => {
+  const bot = new MockBot()
+  bot.players = { NOX_0: { entity: { position: new Vec3(5, 64, 0) } } }
+  let goal
+  bot.pathfinder.setGoal = value => { goal = value }
+  class FakeMovements { constructor() {} }
+  const world = new World({ createBotImpl: () => bot, MovementsImpl: FakeMovements })
+  await connected(world, bot)
+  world.follow({ username: 'NOX_0' })
+  assert.equal(world.observe().following, 'NOX_0')
+  bot.pathfinder.goto = async () => { bot.entity.position = new Vec3(1, 64, 0) }
+  await world.move({ x: 1, y: 64, z: 0 })
+  assert.equal(world.observe().following, null)
+  assert.equal(goal, null)
+})
