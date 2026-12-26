@@ -4,7 +4,7 @@ import { z } from 'zod';
 const coordinate = z.number().finite().min(-30000000).max(30000000);
 const block = { x: coordinate.int(), y: z.number().int().min(-64).max(319), z: coordinate.int() };
 export function createServer(world) {
-  const server = new McpServer({ name: 'minecraft-companion', version: '0.1.0' });
+  const server = new McpServer({ name: 'minecraft-companion', version: '0.2.0' });
   const tool = (name, description, inputSchema, method, readOnlyHint = false) => {
     server.registerTool(name, {
       description, inputSchema,
