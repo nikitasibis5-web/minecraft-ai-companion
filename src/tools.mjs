@@ -32,6 +32,7 @@ export function createServer(world) {
     name: z.string().min(1), maxDistance: z.number().int().min(1).max(64).default(32), count: z.number().int().min(1).max(32).default(16)
   }, 'nearby', true);
   tool('mc_chat', 'Say ordinary text in Minecraft chat; server slash commands are not supported.', { message: z.string().min(1).max(256) }, 'chat');
+  tool('mc_follow', 'Continuously follow a visible player using dynamic pathfinding. Does not dig, build, tower, or parkour. Cancel with mc_stop.', { username: z.string().regex(/^[A-Za-z0-9_]{3,16}$/), distance: z.number().int().min(2).max(8).default(3) }, 'follow');
   tool('mc_move', 'Walk near coordinates using pathfinding. Does not dig terrain or place blocks to travel. Times out and stops.', {
     x: coordinate, y: z.number().finite().min(-64).max(320), z: coordinate,
     timeoutMs: z.number().int().min(1000).max(45000).default(30000)
