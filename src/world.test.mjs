@@ -286,7 +286,7 @@ test('persistent memory survives a new World instance', async () => {
     const secondBot = new MockBot()
     const second = new World({ createBotImpl: () => secondBot, memoryPath })
     await connected(second, secondBot)
-    const memory = second.memory()
+    const memory = await second.memory()
     assert.ok(memory.knownPlayers.includes('NOX_0'))
     assert.ok(memory.recentEvents.some(event => event.message === 'let us build a base'))
     await second.disconnect()
