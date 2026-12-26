@@ -3,6 +3,8 @@ import pathfinderPackage from 'mineflayer-pathfinder'
 import { Vec3 } from 'vec3'
 import { isIP } from 'node:net'
 import { randomUUID } from 'node:crypto'
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
+import { dirname } from 'node:path'
 import { gatherLogs } from './gather.mjs'
 
 const { createBot } = mineflayer
@@ -68,16 +70,58 @@ export class World {
   #eventWaiters = new Set()
   #active = null
   #following = null
+  #memoryPath
+  #memoryLoaded = false
+  #memoryWrite = Promise.resolve()
+  #memory = { version: 1, updatedAt: null, events: [] }
   #createBot
   #Movements
 
-  constructor({ createBotImpl = createBot, MovementsImpl = Movements } = {}) {
+  constructor({ createBotImpl = createBot, MovementsImpl = Movements, memoryPath = null } = {}) {
     this.#createBot = createBotImpl
     this.#Movements = MovementsImpl
+    this.#memoryPath = memoryPath
+  }
+
+  async #loadMemory() {
+    if (this.#memoryLoaded) return
+    this.#memoryLoaded = true
+    if (!this.#memoryPath) return
+    try {
+      const saved = JSON.parse(await readFile(this.#memoryPath, 'utf8'))
+      if (saved?.version === 1 && Array.isArray(saved.events)) {
+        this.#memory = { version: 1, updatedAt: saved.updatedAt || null, events: saved.events.slice(-500) }
+      }
+    } catch (error) {
+      if (error.code !== 'ENOENT') this.#memory = { version: 1, updatedAt: null, events: [] }
+    }
+  }
+
+  #persistMemory() {
+    if (!this.#memoryPath) return
+    this.#memory.updatedAt = new Date().toISOString()
+    const snapshot = JSON.stringify(this.#memory, null, 2)
+    this.#memoryWrite = this.#memoryWrite.catch(() => {}).then(async () => {
+      await mkdir(dirname(this.#memoryPath), { recursive: true })
+      const temporary = `${this.#memoryPath}.tmp`
+      await writeFile(temporary, snapshot, { encoding: 'utf8', mode: 0o600 })
+      await rename(temporary, this.#memoryPath)
+    })
+  }
+
+  async flushMemory() {
+    await this.#memoryWrite.catch(() => {})
+    return { saved: Boolean(this.#memoryPath), events: this.#memory.events.length }
   }
 
   #record(type, detail = {}) {
-    this.#events.push({ ...detail, id: ++this.#eventSequence, type, at: new Date().toISOString() })
+    const event = { ...detail, id: ++this.#eventSequence, type, at: new Date().toISOString() }
+    this.#events.push(event)
+    if (this.#memoryPath) {
+      this.#memory.events.push(event)
+      if (this.#memory.events.length > 500) this.#memory.events.splice(0, this.#memory.events.length - 500)
+      this.#persistMemory()
+    }
     if (this.#events.length > EVENT_LIMIT) this.#events.splice(0, this.#events.length - EVENT_LIMIT)
     for (const wake of this.#eventWaiters) wake()
   }
@@ -115,6 +159,7 @@ export class World {
     if (port !== undefined && (!Number.isInteger(port) || port < 1 || port > 65535)) throw fail('port must be an integer from 1 to 65535')
     if (typeof username !== 'string' || !username.trim()) throw fail('username is required')
 
+    await this.#loadMemory()
     this.#state = 'connecting'
     const options = { host: host.trim(), username: username.trim() }
     if (port !== undefined) options.port = port
@@ -181,7 +226,20 @@ export class World {
     if (bot) {
       try { bot.quit('disconnect requested') } catch { /* already disconnected */ }
     }
+    await this.flushMemory()
     return { connected: false }
+  }
+
+  memory() {
+    const players = [...new Set(this.#memory.events
+      .filter(event => event.type === 'chat' && typeof event.username === 'string')
+      .map(event => event.username))].slice(-32)
+    return {
+      updatedAt: this.#memory.updatedAt,
+      eventCount: this.#memory.events.length,
+      knownPlayers: players,
+      recentEvents: this.#memory.events.slice(-20)
+    }
   }
 
   observe() {
