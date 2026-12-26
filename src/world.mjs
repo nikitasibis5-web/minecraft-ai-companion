@@ -67,6 +67,7 @@ export class World {
   #eventStream = randomUUID()
   #eventWaiters = new Set()
   #active = null
+  #following = null
   #createBot
   #Movements
 
@@ -189,10 +190,20 @@ export class World {
     if (!bot) return { connected: false, state: this.#state, ...eventState }
     const players = Object.values(bot.players || {}).filter((player) => player.entity && player.username !== bot.username)
       .map((player) => ({ username: player.username, position: compactPosition(player.entity.position) })).slice(0, 16)
+    const entities = Object.values(bot.entities || {}).filter((entity) => entity && entity.position && entity !== bot.entity && entity.isValid !== false)
+      .map((entity) => ({
+        name: String(entity.name || entity.displayName || entity.type || 'unknown').slice(0, 64),
+        type: entity.type || 'unknown',
+        position: compactPosition(entity.position),
+        distance: Math.round(bot.entity.position.distanceTo(entity.position) * 100) / 100
+      }))
+      .filter((entity) => entity.distance <= 24)
+      .sort((a, b) => a.distance - b.distance)
+      .slice(0, 24)
     return {
       connected: this.#state === 'connected', state: this.#state, username: bot.username,
-      health: bot.health, food: bot.food, position: compactPosition(bot.entity?.position), players,
-      ...eventState, busy: Boolean(this.#active)
+      health: bot.health, food: bot.food, position: compactPosition(bot.entity?.position), players, entities,
+      ...eventState, busy: Boolean(this.#active), following: this.#following
     }
   }
 
@@ -275,6 +286,27 @@ export class World {
       clearTimeout(timeout)
       if (this.#active === active) this.#active = null
     }
+  }
+
+  follow({ username, distance = 3 } = {}) {
+    const bot = this.#requireBot()
+    if (typeof username !== 'string' || !username.trim()) throw fail('username is required')
+    if (!Number.isInteger(distance) || distance < 2 || distance > 8) throw fail('distance must be an integer from 2 to 8')
+    if (this.#active) throw fail(`busy with ${this.#active.label}`)
+    const target = bot.players?.[username.trim()]?.entity
+    if (!target || !target.position) throw fail(`player not visible: ${username}`)
+    const movements = new this.#Movements(bot)
+    movements.canDig = false
+    movements.allow1by1towers = false
+    movements.allowFreeMotion = false
+    movements.allowParkour = false
+    movements.scaffoldingBlocks = []
+    movements.scafoldingBlocks = []
+    bot.pathfinder.setMovements(movements)
+    bot.pathfinder.setGoal(new goals.GoalFollow(target, distance), true)
+    this.#following = username.trim()
+    this.#record('follow_started', { username: this.#following, distance })
+    return { following: this.#following, distance, active: true }
   }
 
   async move({ x, y, z, timeoutMs = 30_000 } = {}) {
@@ -453,6 +485,7 @@ export class World {
   async stop() {
     const active = this.#active
     const bot = this.#bot
+    this.#following = null
     if (active) active.cancel()
     if (bot?.pathfinder) { bot.pathfinder.stop(); bot.pathfinder.setGoal(null) }
     if (bot) { try { bot.stopDigging() } catch { /* no active dig */ } }
