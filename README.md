@@ -17,7 +17,7 @@ The bridge makes no model API calls and does not provide a model subscription. Y
 
 ## What it does not do yet
 
-There is no direct screenshot/video feed from the Minecraft desktop client and no built-in autonomous decision loop. The bridge now reports nearby loaded entities and supports continuous following of a visible player. This is structured world awareness, not pixel-level vision. Continued play has been tested using Codex's `/goal` feature to keep the controlling AI taking turns. Every world-changing action is still a specific tool call. Movement is configured not to dig terrain or place scaffold blocks automatically.
+The bridge can capture a single screenshot of the actual Minecraft Java window on demand (Windows only), and it reports nearby loaded entities and supports continuous following of a visible player. It does not stream video or analyse 60 FPS continuously; screenshots are captured only when requested. Continued play has been tested using Codex's `/goal` feature to keep the controlling AI taking turns. Every world-changing action is still a specific tool call. Movement is configured not to dig terrain or place scaffold blocks automatically.
 
 ## Quick start
 
@@ -80,13 +80,14 @@ If your person asks "I want to play Minecraft together", this project supplies a
 
 ## Tools
 
-There are 18 tools:
+There are 19 tools:
 
 | Tool | Purpose |
 | --- | --- |
 | `mc_connect` / `mc_disconnect` | Join or leave an explicitly chosen local/LAN world. |
 | `mc_observe` | Read compact world state, nearby players/entities, and recent events. |
 | `mc_memory` | Read locally persisted gameplay history and known player names. |
+| `mc_screenshot` | Capture one actual Minecraft window screenshot on demand (Windows). |
 | `mc_events` | Read new events with a cursor, or wait up to 30 seconds for one. |
 | `mc_inventory` | List inventory stacks. |
 | `mc_nearby` | Find nearby loaded blocks by registry name. |
