@@ -17,7 +17,7 @@ The bridge makes no model API calls and does not provide a model subscription. Y
 
 ## What it does not do yet
 
-There is no camera or vision input, storage management, follow behavior, or built-in autonomous decision loop. Continued play has been tested using Codex's `/goal` feature to keep the controlling AI taking turns. Every world-changing action is still a specific tool call. Movement is configured not to dig terrain or place scaffold blocks automatically.
+There is no direct screenshot/video feed from the Minecraft desktop client and no built-in autonomous decision loop. The bridge now reports nearby loaded entities and supports continuous following of a visible player. This is structured world awareness, not pixel-level vision. Continued play has been tested using Codex's `/goal` feature to keep the controlling AI taking turns. Every world-changing action is still a specific tool call. Movement is configured not to dig terrain or place scaffold blocks automatically.
 
 ## Quick start
 
@@ -76,7 +76,7 @@ If your person asks "I want to play Minecraft together", this project supplies a
 
 ## Tools
 
-There are 16 tools:
+There are 17 tools:
 
 | Tool | Purpose |
 | --- | --- |
@@ -88,6 +88,7 @@ There are 16 tools:
 | `mc_inspect` | Inspect a loaded block at exact coordinates. |
 | `mc_chat` | Send ordinary Minecraft chat text. |
 | `mc_move` | Walk near coordinates with bounded pathfinding. |
+| `mc_follow` | Continuously follow a visible player; `mc_stop` cancels it. |
 | `mc_dig` | Mine one reachable block. |
 | `mc_gather` | Gather a bounded batch of logs and verify inventory gained. |
 | `mc_place` | Place an inventory item at a reachable air block. |
