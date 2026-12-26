@@ -1,6 +1,6 @@
 {
   "name": "minecraft-ai-companion",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Play Minecraft together with your personal AI companion. Extensible Mineflayer MCP server for Java LAN worlds.",
