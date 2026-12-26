@@ -44,13 +44,13 @@ $origin = New-Object -TypeName 'McCaptureWin32+POINT'
 $origin.X = 0
 $origin.Y = 0
 if (-not [McCaptureWin32]::ClientToScreen($window.MainWindowHandle, [ref]$origin)) { throw 'Could not locate Minecraft window on screen.' }
-$bitmap = New-Object System.Drawing.Bitmap($width, $height)
+$bitmap = [System.Drawing.Bitmap]::new($width, $height)
 $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
 try {
   $graphics.CopyFromScreen($origin.X, $origin.Y, 0, 0, $bitmap.Size)
   if ($bitmap.Width -gt ${maxWidth}) {
     $scaledHeight = [Math]::Max(1, [int][Math]::Round($bitmap.Height * ${maxWidth} / $bitmap.Width))
-    $scaled = New-Object System.Drawing.Bitmap(${maxWidth}, $scaledHeight)
+    $scaled = [System.Drawing.Bitmap]::new(${maxWidth}, $scaledHeight)
     $scaledGraphics = [System.Drawing.Graphics]::FromImage($scaled)
     try {
       $scaledGraphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
