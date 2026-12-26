@@ -35,12 +35,12 @@ $window = Get-Process -ErrorAction SilentlyContinue |
   Select-Object -First 1
 if (-not $window) { throw 'Minecraft window not found. Open the Minecraft Java game window and try again.' }
 if ([McCaptureWin32]::IsIconic($window.MainWindowHandle)) { throw 'Minecraft is minimized. Restore its window before taking a screenshot.' }
-$rect = New-Object McCaptureWin32+RECT
+$rect = New-Object -TypeName 'McCaptureWin32+RECT'
 if (-not [McCaptureWin32]::GetClientRect($window.MainWindowHandle, [ref]$rect)) { throw 'Could not read Minecraft window bounds.' }
 $width = $rect.Right - $rect.Left
 $height = $rect.Bottom - $rect.Top
 if ($width -lt 320 -or $height -lt 200) { throw 'Minecraft window is too small to capture.' }
-$origin = New-Object McCaptureWin32+POINT
+$origin = New-Object -TypeName 'McCaptureWin32+POINT'
 $origin.X = 0
 $origin.Y = 0
 if (-not [McCaptureWin32]::ClientToScreen($window.MainWindowHandle, [ref]$origin)) { throw 'Could not locate Minecraft window on screen.' }
