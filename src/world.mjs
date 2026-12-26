@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { gatherLogs } from './gather.mjs'
+import { captureMinecraftWindow } from './screenshot.mjs'
 
 const { createBot } = mineflayer
 const { pathfinder: pathfinderPlugin, Movements, goals } = pathfinderPackage
@@ -76,11 +77,13 @@ export class World {
   #memory = { version: 1, updatedAt: null, events: [] }
   #createBot
   #Movements
+  #captureScreenshot
 
-  constructor({ createBotImpl = createBot, MovementsImpl = Movements, memoryPath = null } = {}) {
+  constructor({ createBotImpl = createBot, MovementsImpl = Movements, memoryPath = null, captureScreenshotImpl = captureMinecraftWindow } = {}) {
     this.#createBot = createBotImpl
     this.#Movements = MovementsImpl
     this.#memoryPath = memoryPath
+    this.#captureScreenshot = captureScreenshotImpl
   }
 
   async #loadMemory() {
@@ -228,6 +231,11 @@ export class World {
     }
     await this.flushMemory()
     return { connected: false }
+  }
+
+  async screenshot({ maxWidth = 1280 } = {}) {
+    this.#requireBot()
+    return this.#captureScreenshot({ maxWidth })
   }
 
   async memory() {
