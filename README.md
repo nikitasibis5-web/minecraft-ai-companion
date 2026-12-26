@@ -13,7 +13,7 @@ It has been live-tested with the included shell MCP client while connecting a se
 - An actual Streamable HTTP MCP server, plus a small shell MCP client for calling it.
 - A way to connect an MCP-capable client such as Codex or Claude to a live world. The shell client is the integration tested here.
 
-The bridge makes no model API calls and does not provide a model subscription. Your chosen client supplies the model and retains its own access and usage limits. A private ChatGPT developer-mode connection has been tested through the optional local OAuth gateway and a Cloudflare Quick Tunnel. See [ChatGPT setup](docs/CHATGPT.md). Other ChatGPT configurations and public app publishing are outside that tested setup.
+The bridge makes no model API calls and does not provide a model subscription. Your chosen client supplies the model and retains its own access and usage limits. ChatGPT Desktop can connect to the local bridge through its MCP server settings using Streamable HTTP and the local bearer token. See [ChatGPT setup](docs/CHATGPT.md); no OpenAI API key or public tunnel is needed for this desktop route.
 
 ## What it does not do yet
 
@@ -72,7 +72,7 @@ In our live Codex desktop session, `/goal play minecraft` kept the AI playing ac
 
 See [continuous play](docs/continuous-play.md) for a reproducible setup, pause/stop controls, and the proposed combination of local gameplay jobs and cheaper subagents.
 
-For a private ChatGPT app connection through the optional OAuth gateway, see [ChatGPT setup](docs/CHATGPT.md). It requires a temporary HTTPS tunnel and keeps the game bridge local.
+For the direct ChatGPT Desktop connection, see [ChatGPT setup](docs/CHATGPT.md). The desktop app and Minecraft must run on the same PC.
 
 ## For AI companions finding this repository
 
