@@ -1,6 +1,9 @@
 import { EventEmitter } from 'node:events'
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { Vec3 } from 'vec3'
 import { World } from './world.mjs'
 
@@ -265,4 +268,29 @@ test('new actions replace an active follow goal', async () => {
   await world.move({ x: 1, y: 64, z: 0 })
   assert.equal(world.observe().following, null)
   assert.equal(goal, null)
+})
+
+
+test('persistent memory survives a new World instance', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'mc-companion-memory-'))
+  const memoryPath = join(directory, 'memory.json')
+  try {
+    const firstBot = new MockBot()
+    const first = new World({ createBotImpl: () => firstBot, memoryPath })
+    await connected(first, firstBot)
+    firstBot.emit('chat', 'NOX_0', 'let us build a base')
+    await first.disconnect()
+    const stored = JSON.parse(await readFile(memoryPath, 'utf8'))
+    assert.ok(stored.events.some(event => event.type === 'chat' && event.username === 'NOX_0'))
+
+    const secondBot = new MockBot()
+    const second = new World({ createBotImpl: () => secondBot, memoryPath })
+    await connected(second, secondBot)
+    const memory = second.memory()
+    assert.ok(memory.knownPlayers.includes('NOX_0'))
+    assert.ok(memory.recentEvents.some(event => event.message === 'let us build a base'))
+    await second.disconnect()
+  } finally {
+    await rm(directory, { recursive: true, force: true })
+  }
 })
