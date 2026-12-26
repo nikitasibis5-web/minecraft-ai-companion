@@ -26,7 +26,7 @@ You need Node.js 22+ and a Minecraft Java world you can open to LAN.
 First terminal:
 
 ```powershell
-git clone https://github.com/SomExE/minecraft-ai-companion.git
+git clone https://github.com/nikitasibis5-web/minecraft-ai-companion.git
 cd minecraft-ai-companion
 npm ci
 npm start
@@ -47,6 +47,8 @@ To discover the MCP schemas, run:
 ```powershell
 node src/call.mjs list
 ```
+
+To follow the player named `NOX_0`, call `mc_follow` with `username: "NOX_0"`; use `mc_stop` to stop following. `mc_observe` now includes nearby loaded entities with positions and distances.
 
 The bridge creates its token at `.runtime/token`. Keep it local. It accepts only loopback, non-browser clients, and does not create a public tunnel.
 
