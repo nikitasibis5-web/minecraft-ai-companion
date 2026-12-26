@@ -230,7 +230,8 @@ export class World {
     return { connected: false }
   }
 
-  memory() {
+  async memory() {
+    await this.#loadMemory()
     const players = [...new Set(this.#memory.events
       .filter(event => event.type === 'chat' && typeof event.username === 'string')
       .map(event => event.username))].slice(-32)
