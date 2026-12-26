@@ -9,7 +9,7 @@ The tunnel is only a transport layer. The OAuth gateway in `src/chat-gateway.mjs
 You need Node.js 22 or newer, a Minecraft Java world open to LAN, and an installed `cloudflared` command. Clone the repository and run every command below from its root directory:
 
 ```powershell
-git clone https://github.com/SomExE/minecraft-ai-companion.git
+git clone https://github.com/nikitasibis5-web/minecraft-ai-companion.git
 cd minecraft-ai-companion
 ```
 
@@ -70,7 +70,7 @@ Start with a bounded request, such as asking ChatGPT to observe the world and re
 If you want your own AI to guide the setup, give it this brief. Replace the LAN port and bot name before running the connection command.
 
 ```text
-Help me set up this repository as a private ChatGPT Minecraft app. Use only free components: the local bridge, the included OAuth gateway, and a free temporary Cloudflare Quick Tunnel. Do not use an OpenAI API key, buy a domain, create paid Cloudflare resources, expose the local bridge port, or publish an app to a public store. Work from the repository root after cloning it with `git clone https://github.com/SomExE/minecraft-ai-companion.git` and changing into `minecraft-ai-companion`.
+Help me set up this repository as a private ChatGPT Minecraft app. Use only free components: the local bridge, the included OAuth gateway, and a free temporary Cloudflare Quick Tunnel. Do not use an OpenAI API key, buy a domain, create paid Cloudflare resources, expose the local bridge port, or publish an app to a public store. Work from the repository root after cloning it with `git clone https://github.com/nikitasibis5-web/minecraft-ai-companion.git` and changing into `minecraft-ai-companion`.
 
 I will open my Minecraft Java world to LAN and give you its port. Start the bridge with `npm ci` then `npm start`. Connect the bot with `node src/call.mjs mc_connect` using host `127.0.0.1`, my LAN port, my chosen bot name, and the world's actual Java version (`1.21.11` is the live-tested version). Run `cloudflared tunnel --url http://127.0.0.1:38766`, copy its temporary HTTPS origin, assign that exact origin to the PowerShell environment variable `MC_COMPANION_CHAT_PUBLIC_URL`, and run `node src/chat-gateway.mjs`.
 
