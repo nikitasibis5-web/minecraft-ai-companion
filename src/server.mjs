@@ -8,7 +8,7 @@ import { createServer } from './tools.mjs';
 import { bridgePort } from './config.mjs';
 
 export const runtime = fileURLToPath(new URL('../.runtime/', import.meta.url));
-export async function start({ port = bridgePort(), world = new World(), token } = {}) {
+export async function start({ port = bridgePort(), world = new World({ memoryPath: fileURLToPath(new URL('../.runtime/world-memory.json', import.meta.url)) }), token } = {}) {
   await mkdir(runtime, { recursive: true });
   if (!token) {
     try { token = (await readFile(`${runtime}/token`, 'utf8')).trim(); }
