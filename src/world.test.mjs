@@ -219,3 +219,33 @@ test('a gather batch owns the action lock and stopping it disconnects pending in
   assert.equal(bot.quitCalled, true)
   assert.equal(world.observe().connected, false)
 })
+
+
+test('continuous follow uses a dynamic GoalFollow and stop clears it', async () => {
+  const bot = new MockBot()
+  const target = { position: new Vec3(5, 64, 0) }
+  bot.players = { NOX_0: { username: 'NOX_0', entity: target } }
+  let assignedGoal
+  let dynamic
+  bot.pathfinder.setGoal = (goal, isDynamic) => { assignedGoal = goal; dynamic = isDynamic }
+  class FakeMovements { constructor() {} }
+  const world = new World({ createBotImpl: () => bot, MovementsImpl: FakeMovements })
+  await connected(world, bot)
+  const result = world.follow({ username: 'NOX_0', distance: 3 })
+  assert.deepEqual(result, { following: 'NOX_0', distance: 3, active: true })
+  assert.equal(assignedGoal.entity, target)
+  assert.equal(dynamic, true)
+  assert.equal(world.observe().following, 'NOX_0')
+  await world.stop()
+  assert.equal(world.observe().following, null)
+  assert.equal(bot.controlsCleared, true)
+})
+
+test('follow refuses invisible players and invalid distances', async () => {
+  const bot = new MockBot()
+  const world = new World({ createBotImpl: () => bot })
+  await connected(world, bot)
+  assert.throws(() => world.follow({ username: 'NOX_0' }), /player not visible/)
+  bot.players = { NOX_0: { entity: { position: new Vec3(2, 64, 0) } } }
+  assert.throws(() => world.follow({ username: 'NOX_0', distance: 1 }), /distance must/)
+})
