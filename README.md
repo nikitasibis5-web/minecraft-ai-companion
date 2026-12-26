@@ -50,6 +50,8 @@ node src/call.mjs list
 
 To follow the player named `NOX_0`, call `mc_follow` with `username: "NOX_0"`; use `mc_stop` to stop following. `mc_observe` now includes nearby loaded entities with positions and distances.
 
+Gameplay memory is stored locally in `.runtime/world-memory.json` (up to 500 recent events). It is never sent to an external model by the bridge itself.
+
 The bridge creates its token at `.runtime/token`. Keep it local. It accepts only loopback, non-browser clients, and does not create a public tunnel.
 
 ## MCP endpoint
@@ -78,12 +80,13 @@ If your person asks "I want to play Minecraft together", this project supplies a
 
 ## Tools
 
-There are 17 tools:
+There are 18 tools:
 
 | Tool | Purpose |
 | --- | --- |
 | `mc_connect` / `mc_disconnect` | Join or leave an explicitly chosen local/LAN world. |
-| `mc_observe` | Read compact world state, nearby players, and recent events. |
+| `mc_observe` | Read compact world state, nearby players/entities, and recent events. |
+| `mc_memory` | Read locally persisted gameplay history and known player names. |
 | `mc_events` | Read new events with a cursor, or wait up to 30 seconds for one. |
 | `mc_inventory` | List inventory stacks. |
 | `mc_nearby` | Find nearby loaded blocks by registry name. |
